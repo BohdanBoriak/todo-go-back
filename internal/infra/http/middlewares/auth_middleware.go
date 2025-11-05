@@ -3,14 +3,15 @@ package middlewares
 import (
 	"context"
 	"errors"
-	"github.com/BohdanBoriak/boilerplate-go-back/internal/app"
-	"github.com/BohdanBoriak/boilerplate-go-back/internal/domain"
-	"github.com/BohdanBoriak/boilerplate-go-back/internal/infra/http/controllers"
+	"net/http"
+
+	"github.com/BohdanBoriak/todo-25-26-1/internal/app"
+	"github.com/BohdanBoriak/todo-25-26-1/internal/domain"
+	"github.com/BohdanBoriak/todo-25-26-1/internal/infra/http/controllers"
 	"github.com/go-chi/jwtauth/v5"
 	"github.com/google/uuid"
 	"github.com/lestrrat-go/jwx/v2/jwt"
 	"github.com/upper/db/v4"
-	"net/http"
 )
 
 func AuthMiddleware(ja *jwtauth.JWTAuth, as app.AuthService, us app.UserService) func(http.Handler) http.Handler {

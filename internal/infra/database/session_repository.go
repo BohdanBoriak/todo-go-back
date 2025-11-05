@@ -2,7 +2,8 @@ package database
 
 import (
 	"fmt"
-	"github.com/BohdanBoriak/boilerplate-go-back/internal/domain"
+
+	"github.com/BohdanBoriak/todo-25-26-1/internal/domain"
 	"github.com/google/uuid"
 	"github.com/upper/db/v4"
 )

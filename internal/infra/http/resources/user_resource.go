@@ -1,6 +1,6 @@
 package resources
 
-import "github.com/BohdanBoriak/boilerplate-go-back/internal/domain"
+import "github.com/BohdanBoriak/todo-25-26-1/internal/domain"
 
 type UserDto struct {
 	Id         uint64      `json:"id"`

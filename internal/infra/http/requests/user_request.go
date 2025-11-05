@@ -1,7 +1,7 @@
 package requests
 
 import (
-	"github.com/BohdanBoriak/boilerplate-go-back/internal/domain"
+	"github.com/BohdanBoriak/todo-25-26-1/internal/domain"
 )
 
 type RegisterRequest struct {

@@ -9,10 +9,10 @@ import (
 	"runtime/debug"
 	"syscall"
 
-	"github.com/BohdanBoriak/boilerplate-go-back/config"
-	"github.com/BohdanBoriak/boilerplate-go-back/config/container"
-	"github.com/BohdanBoriak/boilerplate-go-back/internal/infra/database"
-	"github.com/BohdanBoriak/boilerplate-go-back/internal/infra/http"
+	"github.com/BohdanBoriak/todo-25-26-1/config"
+	"github.com/BohdanBoriak/todo-25-26-1/config/container"
+	"github.com/BohdanBoriak/todo-25-26-1/internal/infra/database"
+	"github.com/BohdanBoriak/todo-25-26-1/internal/infra/http"
 )
 
 func main() {

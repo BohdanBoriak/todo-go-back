@@ -3,13 +3,14 @@ package database
 import (
 	"errors"
 	"fmt"
-	"github.com/BohdanBoriak/boilerplate-go-back/config"
-	"github.com/golang-migrate/migrate/v4"
-	_ "github.com/golang-migrate/migrate/v4/database/postgres"
-	_ "github.com/golang-migrate/migrate/v4/source/file"
 	"log"
 	"os"
 	"strconv"
+
+	"github.com/BohdanBoriak/todo-25-26-1/config"
+	"github.com/golang-migrate/migrate/v4"
+	_ "github.com/golang-migrate/migrate/v4/database/postgres"
+	_ "github.com/golang-migrate/migrate/v4/source/file"
 )
 
 func Migrate(conf config.Configuration) error {
