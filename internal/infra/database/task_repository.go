@@ -23,6 +23,8 @@ type task struct {
 
 type TaskRepository interface {
 	Save(t domain.Task) (domain.Task, error)
+	FindList(tf TasksFilters) ([]domain.Task, error)
+	Find(id uint64) (domain.Task, error)
 }
 
 type taskRepository struct {
@@ -51,6 +53,47 @@ func (r taskRepository) Save(t domain.Task) (domain.Task, error) {
 	return t, nil
 }
 
+func (r taskRepository) Find(id uint64) (domain.Task, error) {
+	var t task
+
+	err := r.coll.
+		Find(db.Cond{"id": id, "deleted_date": nil}).
+		One(&t)
+	if err != nil {
+		return domain.Task{}, err
+	}
+
+	return r.mapModelToDomain(t), nil
+}
+
+type TasksFilters struct {
+	UserId   uint64
+	Status   string
+	Search   string
+	Deadline *time.Time
+}
+
+func (r taskRepository) FindList(tf TasksFilters) ([]domain.Task, error) {
+	var tasks []task
+	query := r.coll.
+		Find(db.Cond{"user_id": tf.UserId, "deleted_date": nil})
+
+	if tf.Status != "" {
+		query = query.And(db.Cond{"status": tf.Status})
+	}
+
+	if tf.Search != "" {
+		query = query.And(db.Cond{"title ilike": "%" + tf.Search + "%"})
+	}
+
+	err := query.All(&tasks)
+	if err != nil {
+		return nil, err
+	}
+
+	return r.mapModelToDomainCollection(tasks), nil
+}
+
 func (r taskRepository) mapDomainToModel(t domain.Task) task {
 	return task{
 		Id:          t.Id,
@@ -77,4 +120,12 @@ func (r taskRepository) mapModelToDomain(t task) domain.Task {
 		UpdatedDate: t.UpdatedDate,
 		DeletedDate: t.DeletedDate,
 	}
+}
+
+func (r taskRepository) mapModelToDomainCollection(ts []task) []domain.Task {
+	tasks := make([]domain.Task, len(ts))
+	for i, t := range ts {
+		tasks[i] = r.mapModelToDomain(t)
+	}
+	return tasks
 }

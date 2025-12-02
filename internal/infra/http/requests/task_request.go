@@ -19,9 +19,14 @@ func (r TaskRequest) ToDomainModel() (interface{}, error) {
 			deadline = time.Unix(*r.Deadline, 0)
 		}
 	}
+
+	var dl *time.Time
+	if !deadline.IsZero() {
+		dl = &deadline
+	}
 	return domain.Task{
 		Title:       r.Title,
 		Description: r.Description,
-		Deadline:    &deadline,
+		Deadline:    dl,
 	}, nil
 }

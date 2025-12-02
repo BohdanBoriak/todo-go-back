@@ -10,7 +10,9 @@ import (
 
 	"github.com/BohdanBoriak/todo-25-26-1/config"
 	"github.com/BohdanBoriak/todo-25-26-1/config/container"
+	"github.com/BohdanBoriak/todo-25-26-1/internal/app"
 	"github.com/BohdanBoriak/todo-25-26-1/internal/infra/http/controllers"
+	"github.com/BohdanBoriak/todo-25-26-1/internal/infra/http/middlewares"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/cors"
 
@@ -50,7 +52,7 @@ func Router(cont container.Container) http.Handler {
 				apiRouter.Use(cont.AuthMw)
 
 				UserRouter(apiRouter, cont.UserController)
-				TaskRouter(apiRouter, cont.TaskController)
+				TaskRouter(apiRouter, cont.TaskController, cont.TaskService)
 				apiRouter.Handle("/*", NotFoundJSON())
 			})
 		})
@@ -102,12 +104,12 @@ func UserRouter(r chi.Router, uc controllers.UserController) {
 	})
 }
 
-func TaskRouter(r chi.Router, tc controllers.TaskController) {
+func TaskRouter(r chi.Router, tc controllers.TaskController, ts app.TaskService) {
+	tpom := middlewares.PathObject("taskId", controllers.TaskKey, ts)
 	r.Route("/tasks", func(apiRouter chi.Router) {
-		apiRouter.Post(
-			"/",
-			tc.Save(),
-		)
+		apiRouter.Post("/", tc.Save())
+		apiRouter.Get("/", tc.FindList())
+		apiRouter.With(tpom).Get("/{taskId}", tc.Find())
 	})
 }
 

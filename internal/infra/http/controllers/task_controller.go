@@ -1,11 +1,13 @@
 package controllers
 
 import (
+	"errors"
 	"log"
 	"net/http"
 
 	"github.com/BohdanBoriak/todo-25-26-1/internal/app"
 	"github.com/BohdanBoriak/todo-25-26-1/internal/domain"
+	"github.com/BohdanBoriak/todo-25-26-1/internal/infra/database"
 	"github.com/BohdanBoriak/todo-25-26-1/internal/infra/http/requests"
 	"github.com/BohdanBoriak/todo-25-26-1/internal/infra/http/resources"
 )
@@ -42,5 +44,55 @@ func (c TaskController) Save() http.HandlerFunc {
 		taskDto := resources.TaskDto{}
 		taskDto = taskDto.DomainToDto(task)
 		Success(w, taskDto)
+	}
+}
+
+func (c TaskController) Find() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		user := r.Context().Value(UserKey).(domain.User)
+		task := r.Context().Value(TaskKey).(domain.Task)
+
+		if user.Id != task.UserId {
+			err := errors.New("access denied")
+			Forbidden(w, err)
+			return
+		}
+
+		taskDto := resources.TaskDto{}
+		taskDto = taskDto.DomainToDto(task)
+		Success(w, taskDto)
+	}
+}
+
+func (c TaskController) FindList() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		user := r.Context().Value(UserKey).(domain.User)
+
+		status := ""
+		if r.URL.Query().Has("status") {
+			status = r.URL.Query().Get("status")
+		}
+
+		search := ""
+		if r.URL.Query().Has("search") {
+			search = r.URL.Query().Get("search")
+		}
+
+		filters := database.TasksFilters{
+			UserId: user.Id,
+			Status: status,
+			Search: search,
+		}
+
+		tasks, err := c.taskService.FindList(filters)
+		if err != nil {
+			log.Printf("TaskController.FindList(c.taskService.FindList): %s", err)
+			InternalServerError(w, err)
+			return
+		}
+
+		tasksDto := resources.TasksDto{}
+		tasksDto = tasksDto.DomainToDto(tasks)
+		Success(w, tasksDto)
 	}
 }
